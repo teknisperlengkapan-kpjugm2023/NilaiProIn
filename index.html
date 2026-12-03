@@ -115,7 +115,7 @@
 
   <div id="app" class="hidden">
     <div id="ctx">
-      <label class="f"><span>Nama penilai</span><input type="text" id="rater" placeholder="Nama kamu" autocomplete="name" maxlength="80"></label>
+      <label class="f"><span>Penilai</span><select id="rater"><option value="">Pilih penilai</option><option value="Kelas A">Kelas A</option><option value="Kelas B">Kelas B</option><option value="Kelas C">Kelas C</option></select></label>
       <div class="pick">
         <button class="nav" id="prev" aria-label="Kelompok sebelumnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
         <select id="grp" aria-label="Pilih Kelompok Baru"></select>
@@ -147,8 +147,9 @@
     </section>
 
     <section id="v-rekap" class="hidden">
+      <p class="sect-note">Rekap diambil langsung dari Spreadsheet (sheet RekapResponsi) dan diperbarui otomatis setiap nilai disimpan. Tombol salin dan CSV hanya untuk menyalin tabel ini ke tempat lain.</p>
       <label class="f" style="margin-top:0"><span>Cari nama atau kelompok</span><input type="text" id="q" placeholder="Ketik nama atau nomor kelompok"></label>
-      <div class="acts"><button class="btn" id="reload">Muat ulang</button><button class="btn dark" id="copy">Salin (untuk Sheets)</button><button class="btn" id="csv">Unduh CSV</button></div>
+      <div class="acts"><button class="btn" id="reload">Muat ulang</button><button class="btn dark" id="copy">Salin tabel</button><button class="btn" id="csv">Unduh CSV</button></div>
       <p class="st" id="rsum"></p>
       <div class="tw" id="rk"></div>
     </section>
@@ -162,7 +163,7 @@
 
 <script>
   // Ganti dengan URL Web App GAS (Code_Responsi_Gabungan.gs) yang berakhiran /exec.
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbwpzCLuX9n8A9bKpl-f2Fgz6hqJlOjPJhW9ABdOfkuKKza6V6Y4CM_OjIXRl_DRBNCKQw/exec";
+  const GAS_URL = "GANTI_DENGAN_URL_WEB_APP_GAS";
   const KEY = "geoai-responsi-v2";
   const W_PROJECT = 0.7, W_PRES = 0.3;
   const NAMA = ["Buruk","Agak Buruk","Sedang","Baik","Sangat Baik"];
@@ -373,7 +374,7 @@
 
   function guard(st) {
     if (!remoteOK()) { setSt(st, "URL Web App belum diatur. Isi GAS_URL di bagian atas script.", true); return false; }
-    if (!rater()) { $("rater").focus(); setSt(st, "Isi nama penilai terlebih dahulu.", true); return false; }
+    if (!rater()) { $("rater").focus(); setSt(st, "Pilih penilai terlebih dahulu.", true); return false; }
     return true;
   }
   const time = () => new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }).replace(":", ".");
@@ -460,7 +461,7 @@
     buildRubric($("pm"), PROJECT); buildRubric($("sm"), PRES);
     bindRubric($("pm"), () => recP(g));
     bindRubric($("sm"), () => members[mi] && recS(g, members[mi].nama));
-    try { $("rater").value = localStorage.getItem("geoai-rater") || ""; } catch (e) {}
+    try { const sv = localStorage.getItem("geoai-rater"); if (["Kelas A","Kelas B","Kelas C"].includes(sv)) $("rater").value = sv; } catch (e) {}
     $("rater").addEventListener("change", () => { try { localStorage.setItem("geoai-rater", rater()); } catch (e) {} loadRemote(); });
     $("grp").addEventListener("change", e => setGroup(Number(e.target.value)));
     $("prev").addEventListener("click", () => setGroup(g - 1));
@@ -480,7 +481,7 @@
     });
     $("copy").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(rekapMatrix().map(r => r.join("\t")).join("\n")); $("copy").textContent = "Tersalin"; } catch (e) { $("copy").textContent = "Gagal menyalin"; }
-      setTimeout(() => $("copy").textContent = "Salin (untuk Sheets)", 1600);
+      setTimeout(() => $("copy").textContent = "Salin tabel", 1600);
     });
     $("csv").addEventListener("click", () => {
       const csv = "\ufeff" + rekapMatrix().map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Penilaian Responsi Praktikum GeoAI</title>
+<style>
+  :root { --ink:#0b0b0f; --muted:#6e6e73; --faint:#a1a1a6; --line:#ececf0; --fill:#f5f5f7; --accent:#0071e3; --danger:#c9342b; --out:cubic-bezier(.23,1,.32,1); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#fff; color:var(--ink); font:400 1rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:calc(7rem + env(safe-area-inset-bottom,0px)); }
+  .wrap { max-width:40rem; margin:0 auto; padding:3rem 1.25rem 2rem; }
+  .hidden { display:none !important; }
+  .reveal { animation:rise .28s var(--out) both; }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+  h1 { margin:0; font-size:clamp(1.625rem,6vw,2.125rem); line-height:1.15; letter-spacing:-.025em; }
+  h2 { margin:0; font-size:1.25rem; letter-spacing:-.02em; line-height:1.2; }
+  .lead { margin:.75rem 0 0; color:var(--muted); font-size:.9375rem; }
+  .f { display:block; margin:2rem 0 0; }
+  .f > span, .note > span { display:block; margin:0 0 .375rem; font-size:.8125rem; font-weight:600; }
+  input[type=text], textarea, select { width:100%; border:1px solid transparent; border-radius:14px; background:var(--fill); color:var(--ink); font:inherit; font-size:16px; outline:none; transition:background-color .15s,border-color .15s; }
+  input[type=text] { height:3.25rem; padding:0 1rem; }
+  textarea { padding:.875rem 1rem; min-height:4.5rem; resize:vertical; line-height:1.45; }
+  select { flex:1; min-width:0; height:3.25rem; padding:0 2.5rem 0 1rem; font-weight:600; appearance:none; -webkit-appearance:none; background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+  input[type=text]:focus-visible, textarea:focus-visible, select:focus-visible { background-color:#fff; border-color:var(--accent); box-shadow:0 0 0 4px rgba(0,113,227,.12); }
+  .pick { display:flex; gap:.5rem; margin-top:1rem; }
+  .nav { flex:none; width:3.25rem; height:3.25rem; display:grid; place-items:center; border:0; border-radius:14px; background:var(--fill); color:var(--ink); cursor:pointer; transition:transform .12s ease-out,background-color .15s,opacity .15s; }
+  .nav:active:not(:disabled) { transform:scale(.94); }
+  .nav:disabled { opacity:.3; cursor:default; }
+  .info { margin:.5rem 0 0; font-size:.8125rem; color:var(--muted); }
+  button:focus-visible, .ind:has(input:focus-visible), .zero:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:.25rem; padding:.25rem; margin:1.5rem 0; background:var(--fill); border-radius:16px; }
+  .tab { height:3.25rem; border:0; border-radius:12px; background:transparent; color:var(--muted); font:inherit; font-size:.875rem; font-weight:600; line-height:1.2; cursor:pointer; transition:background-color .18s,color .18s,box-shadow .18s; }
+  .tab small { display:block; font-size:.6875rem; font-weight:500; color:var(--faint); }
+  .tab[aria-selected=true] { background:#fff; color:var(--ink); box-shadow:0 1px 6px rgba(0,0,0,.1); }
+  .sect-note { margin:0 0 .5rem; font-size:.8125rem; color:var(--muted); }
+
+  .chips { display:flex; gap:.5rem; overflow-x:auto; margin:0 -1.25rem; padding:.25rem 1.25rem 1rem; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; width:8.5rem; text-align:left; padding:.625rem .875rem; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); font:inherit; cursor:pointer; transition:background-color .15s,color .15s,border-color .15s,transform .12s; }
+  .chip:active { transform:scale(.97); }
+  .chip span { display:block; font-size:.8125rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip b { font-size:1.125rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--faint); }
+  .chip b.t { color:var(--ink); }
+  .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .chip.on b { color:#fff; }
+  .mem { margin:0 0 .25rem; font-size:.8125rem; color:var(--muted); }
+
+  .card { padding:1.5rem 0; border-top:1px solid var(--line); }
+  .mh { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+  .w { margin:.25rem 0 0; font-size:.8125rem; color:var(--muted); }
+  .sc { text-align:right; }
+  .sc .s { display:block; font-size:2.25rem; line-height:1; letter-spacing:-.03em; font-weight:700; font-variant-numeric:tabular-nums; }
+  .sc .cl { font-size:.75rem; font-weight:600; color:var(--muted); }
+  .desc { margin:.75rem 0 1rem; font-size:.875rem; color:var(--muted); min-height:2.6em; }
+  .inds { display:grid; gap:.25rem; }
+  .ind, .zero { display:flex; gap:.75rem; align-items:flex-start; padding:.75rem; margin:0 -.75rem; border-radius:14px; cursor:pointer; transition:background-color .15s,opacity .2s; }
+  .ind input, .zero input { position:absolute; opacity:0; pointer-events:none; }
+  .box { flex:none; width:1.375rem; height:1.375rem; margin-top:.125rem; border:1.5px solid #c7c7cc; border-radius:7px; display:grid; place-items:center; transition:background-color .12s,border-color .12s; }
+  .box svg { width:14px; height:14px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .box path { stroke-dasharray:20; stroke-dashoffset:20; transition:stroke-dashoffset .16s var(--out); }
+  input:checked + .box { background:var(--ink); border-color:var(--ink); }
+  input:checked + .box path { stroke-dashoffset:0; }
+  .zero input:checked + .box { background:var(--danger); border-color:var(--danger); }
+  .t { font-size:.9375rem; line-height:1.45; }
+  .t b { display:inline-block; min-width:1.75rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .t small { display:block; margin-top:.125rem; font-size:.75rem; color:var(--faint); }
+  .zero { margin-top:.5rem; font-size:.8125rem; color:var(--muted); }
+  .zero em { font-style:normal; color:var(--ink); }
+  .inds.off .ind { opacity:.35; pointer-events:none; }
+  .miss { margin:.5rem 0 0; font-size:.75rem; color:var(--muted); }
+  .note { display:block; margin-top:1rem; }
+
+  .acts { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
+  .btn { height:2.75rem; padding:0 1.125rem; border:0; border-radius:12px; background:var(--fill); color:var(--ink); font:inherit; font-size:.875rem; font-weight:600; cursor:pointer; transition:transform .12s ease-out,background-color .15s,opacity .15s; }
+  .btn:active:not(:disabled) { transform:scale(.97); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.dark { background:var(--ink); color:#fff; }
+  .btn.warn { color:var(--danger); }
+  .st { min-height:1.25rem; margin:.25rem 0 0; font-size:.8125rem; color:var(--muted); }
+  .st.err, .empty.err { color:var(--danger); }
+  .spinner { display:inline-block; width:1.25rem; height:1.25rem; border:2px solid var(--line); border-top-color:var(--ink); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-.2rem; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:5; background:rgba(255,255,255,.82); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-top:1px solid var(--line); padding:.875rem 1.25rem calc(.875rem + env(safe-area-inset-bottom,0px)); }
+  .bar > div { max-width:40rem; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .bar small { display:block; font-size:.75rem; color:var(--muted); }
+  .bar .v { font-size:2rem; line-height:1.1; letter-spacing:-.03em; font-weight:700; font-variant-numeric:tabular-nums; }
+  .bar .r { text-align:right; }
+  .bar .k { font-size:1rem; font-weight:700; }
+
+  .tw { overflow-x:auto; border:1px solid var(--line); border-radius:16px; }
+  table { width:100%; border-collapse:collapse; font-size:.8125rem; font-variant-numeric:tabular-nums; }
+  th, td { padding:.625rem .75rem; text-align:left; white-space:nowrap; border-bottom:1px solid var(--line); }
+  th { font-weight:600; color:var(--muted); font-size:.75rem; }
+  tr:last-child td { border-bottom:0; }
+  tbody tr { cursor:pointer; }
+  td.strong { font-weight:700; }
+  .empty { padding:1.5rem; text-align:center; color:var(--muted); font-size:.875rem; }
+  .center { text-align:center; padding:3rem 0; color:var(--muted); }
+  .error { margin-top:1.5rem; padding:.875rem 1rem; border-radius:14px; background:#fff4f3; color:var(--danger); font-size:.875rem; }
+
+  @media (hover:hover) and (pointer:fine) { .ind:hover, .zero:hover { background:var(--fill); } .nav:hover:not(:disabled), .btn:hover:not(:disabled) { background:#ebebef; } .btn.dark:hover:not(:disabled) { background:#2a2a31; } tbody tr:hover { background:var(--fill); } .chip:not(.on):hover { background:var(--fill); } }
+  @media (prefers-reduced-motion:reduce) { .reveal { animation:none; } .nav:active:not(:disabled), .btn:active:not(:disabled), .chip:active { transform:none; } .box path { transition:none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Penilaian Responsi Praktikum GeoAI</h1>
+  <p class="lead">Nilai Responsi = 70% Nilai Project (per kelompok) + 30% Nilai Presentasi (per mahasiswa).</p>
+
+  <div id="loading" class="center"><span class="spinner"></span><p style="margin:.75rem 0 0">Memuat data praktikan…</p></div>
+  <div id="error" class="error hidden" role="alert"></div>
+
+  <div id="app" class="hidden">
+    <div id="ctx">
+      <label class="f"><span>Nama penilai</span><input type="text" id="rater" placeholder="Nama kamu" autocomplete="name" maxlength="80"></label>
+      <div class="pick">
+        <button class="nav" id="prev" aria-label="Kelompok sebelumnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+        <select id="grp" aria-label="Pilih Kelompok Baru"></select>
+        <button class="nav" id="next" aria-label="Kelompok berikutnya"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <p class="info" id="info"></p>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="project" aria-selected="true">Project<small>70%</small></button>
+      <button class="tab" role="tab" data-t="pres" aria-selected="false">Presentasi<small>30%</small></button>
+      <button class="tab" role="tab" data-t="rekap" aria-selected="false">Rekap<small>Responsi</small></button>
+    </div>
+
+    <section id="v-project">
+      <p class="sect-note">Nilai project berlaku untuk seluruh anggota Kelompok Baru ini.</p>
+      <div id="pm"></div>
+      <div class="acts"><button class="btn dark" id="saveP">Simpan nilai project</button><button class="btn warn" id="resetP">Kosongkan</button></div>
+      <p class="st" id="stP" role="status"></p>
+    </section>
+
+    <section id="v-pres" class="hidden">
+      <p class="sect-note">Pilih anggota, lalu nilai penampilannya saat presentasi dan tanya jawab.</p>
+      <div class="chips" id="chips"></div>
+      <p class="mem" id="mem"></p>
+      <div id="sm"></div>
+      <div class="acts"><button class="btn dark" id="saveS">Simpan nilai presentasi (semua anggota)</button><button class="btn warn" id="resetS">Kosongkan anggota ini</button></div>
+      <p class="st" id="stS" role="status"></p>
+    </section>
+
+    <section id="v-rekap" class="hidden">
+      <label class="f" style="margin-top:0"><span>Cari nama atau kelompok</span><input type="text" id="q" placeholder="Ketik nama atau nomor kelompok"></label>
+      <div class="acts"><button class="btn" id="reload">Muat ulang</button><button class="btn dark" id="copy">Salin (untuk Sheets)</button><button class="btn" id="csv">Unduh CSV</button></div>
+      <p class="st" id="rsum"></p>
+      <div class="tw" id="rk"></div>
+    </section>
+  </div>
+</main>
+
+<div class="bar hidden" id="bar"><div>
+  <div><small id="bl">Nilai</small><span class="v" id="bv">–</span></div>
+  <div class="r"><span class="k" id="bk">Belum dinilai</span><small id="bs"></small></div>
+</div></div>
+
+<script>
+  // Ganti dengan URL Web App GAS (Code_Responsi_Gabungan.gs) yang berakhiran /exec.
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwpzCLuX9n8A9bKpl-f2Fgz6hqJlOjPJhW9ABdOfkuKKza6V6Y4CM_OjIXRl_DRBNCKQw/exec";
+  const KEY = "geoai-responsi-v2";
+  const W_PROJECT = 0.7, W_PRES = 0.3;
+  const NAMA = ["Buruk","Agak Buruk","Sedang","Baik","Sangat Baik"];
+  const KELAS_LABEL = { 1:"Senin, 07.15 WIB", 2:"Senin, 09.15 WIB", 3:"Senin, 11.15 WIB", 4:"Selasa, 09.15 WIB", 5:"Kamis, 09.15 WIB" };
+  const kelasLabel = v => KELAS_LABEL[v] || `Kelas ${v}`;
+
+  const PROJECT = { metrics: [
+    { k:"P", n:"Pre-processing", w:20,
+      lv:["Data siap olah tidak dihasilkan atau tidak sesuai tujuan project.","Data siap olah ada, tetapi belum layak dipakai tanpa perbaikan.","Data dapat dipakai, tetapi ada tahap utama yang belum tepat atau belum tercatat.","Data siap dipakai dengan 1 kekurangan tersisa.","Semua tahap tepat, konsisten, dan dapat diulang."],
+      ind:[["Data, periode, cakupan area, dan resolusi sesuai tujuan project, serta sumbernya tercatat.","Daftar data dan sumbernya"],
+           ["Gangguan utama pada data (awan, nodata, outlier, missing value) dikenali dan ditangani.","Data sebelum dan sesudah cleaning"],
+           ["Koreksi, normalisasi, transformasi, atau ekstraksi fitur yang diperlukan dilakukan dengan tepat.","Langkah dan parameter pengolahan"],
+           ["Semua dataset konsisten dalam sistem koordinat, resolusi, cakupan, dan format.","Metadata data keluaran"],
+           ["Alur pengolahan terdokumentasi dan dapat dijalankan ulang.","Kode, notebook, atau model builder"]] },
+    { k:"M", n:"Modeling", w:30,
+      lv:["Model tidak berjalan atau metode tidak sesuai tujuan project.","Model hanya berjalan sebagian atau hasil validasinya tidak dapat dipercaya.","Model berjalan penuh, tetapi parameter, validasi, atau evaluasi belum memadai.","Model berjalan penuh dan tervalidasi dengan 1 kekurangan tersisa.","Metode beralasan, parameter diuji, validasi bersih, dan evaluasi lengkap."],
+      ind:[["Alasan pemilihan metode dikaitkan dengan tujuan project dan karakteristik data.","Penjelasan kelompok"],
+           ["Alur pemodelan berjalan dari input sampai model tersimpan tanpa error fatal.","Kode dan file model"],
+           ["Parameter utama tercatat dan minimal 1 perbandingan konfigurasi atau tuning dilakukan.","Log atau tabel percobaan"],
+           ["Pembagian data jelas dan bebas kebocoran data, termasuk tidak ada area atau patch yang tumpang tindih antara training dan validasi.","Skema pembagian data"],
+           ["Metrik yang sesuai dengan jenis tugas dilaporkan dari data validasi dan dianalisis.","Kurva training, confusion matrix, atau tabel metrik"]] },
+    { k:"I", n:"Inferencing", w:30,
+      lv:["Inferencing gagal atau hasil tidak relevan dengan tujuan project.","Hasil ada, tetapi sebagian area atau data gagal diproses atau hasilnya tidak logis.","Hasil lengkap, tetapi evaluasi atau interpretasinya terbatas.","Hasil logis, dievaluasi, dan dijelaskan dengan 1 kekurangan tersisa.","Hasil logis, terukur terhadap referensi, dijelaskan, dan menjawab tujuan project."],
+      ind:[["Model diterapkan pada seluruh data target dengan pengolahan input yang sama seperti saat training.","Kode inferencing dan data input"],
+           ["Hasil lengkap, bergeoreferensi benar, dan logis, tanpa area kosong atau artefak besar yang tidak dijelaskan.","File hasil inferencing"],
+           ["Hasil dievaluasi dengan data referensi atau data uji yang terpisah, dan hasilnya dilaporkan dalam angka.","Tabel evaluasi"],
+           ["Kelompok dapat menjelaskan pola, distribusi spasial, dan sumber kesalahan utama.","Laporan atau jawaban responsi"],
+           ["Hasil secara eksplisit menjawab tujuan atau permasalahan project.","Kesimpulan kelompok"]] },
+    { k:"L", n:"Layouting", w:20,
+      lv:["Output tidak ada atau tidak dapat dipahami tanpa penjelasan lisan.","Output ada, tetapi sulit dibaca atau elemen utamanya hilang.","Informasi utama tersampaikan, tetapi 2 aspek perlu diperbaiki.","Output tertata dan informatif dengan 1 kekurangan tersisa.","Komposisi, simbologi, elemen kartografi, keterbacaan, dan kerapian terpenuhi semua."],
+      ind:[["Objek utama paling menonjol, elemen tidak saling menutupi, dan urutan informasi jelas.","Output akhir"],
+           ["Simbol, warna, dan klasifikasi sesuai jenis data serta cocok dengan legenda.","Output akhir"],
+           ["Judul, legenda, skala, arah utara, sumber data, dan sistem koordinat tersedia jika relevan dengan jenis output.","Output akhir"],
+           ["Teks dan simbol terbaca pada ukuran output akhir, dengan kontras yang cukup.","Output akhir"],
+           ["Desain konsisten, bebas salah ketik, dan bebas sisa elemen bawaan perangkat lunak.","Output akhir"]] }
+  ] };
+  const OT = ["Jawaban lisan"];
+  const PRES = { metrics: [
+    { k:"K", n:"Pemahaman Konsep & Metodologi", w:30,
+      lv:["Tidak dapat menjelaskan konsep atau metode yang digunakan, atau jawaban tidak berkaitan dengan project.","Hanya mampu menjelaskan istilah dasar tanpa mengaitkannya dengan project.","Mampu menjelaskan metode dan alur project, tetapi belum dapat mengaitkannya dengan teori secara mendalam.","Memahami metode, alasan pemilihannya, dan keterkaitan antar-tahap dengan 1 kekurangan tersisa.","Memahami konsep, metode, dan keterkaitan antar-tahap secara menyeluruh, termasuk bagian yang dikerjakan rekan lain."],
+      ind:[["Dapat menjelaskan definisi/istilah kunci metode yang digunakan dengan benar.","Jawaban lisan"],["Dapat menjelaskan alasan pemilihan metode/algoritma dibanding alternatif lain.","Jawaban lisan"],["Dapat menjelaskan hubungan antar-tahap (preprocessing, modeling, inferencing, layouting) dalam project.","Jawaban lisan"],["Dapat mengaitkan hasil/pola yang didapat dengan konsep teori yang mendasarinya.","Jawaban lisan"],["Mampu menjawab pertanyaan konseptual di luar bagian yang dikerjakannya sendiri.","Jawaban lisan"]] },
+    { k:"S", n:"Penguasaan Proses Kerja Pribadi", w:20,
+      lv:["Tidak dapat menjelaskan peran atau pekerjaannya sendiri dalam project.","Hanya dapat menyebutkan peran secara umum tanpa detail teknis.","Dapat menjelaskan langkah teknis yang dikerjakan, tetapi penjelasan kendala atau dampaknya masih terbatas.","Dapat menjelaskan peran, langkah teknis, dan kendala dengan 1 kekurangan tersisa.","Dapat menjelaskan peran, langkah teknis, kendala, bukti kerja, dan dampaknya terhadap hasil akhir secara lengkap."],
+      ind:[["Dapat menyebutkan secara spesifik peran dan tahapan yang dikerjakan sendiri.","Jawaban lisan"],["Dapat menjelaskan langkah teknis (tools, parameter, kode) yang ia jalankan sendiri.","Jawaban lisan dan kode"],["Dapat menjelaskan kendala yang ditemui dan cara mengatasinya.","Jawaban lisan"],["Dapat menunjukkan bukti pekerjaan (kode, log, file) yang sesuai dengan klaim perannya.","Kode, log, atau file"],["Dapat menjelaskan dampak langkah kerjanya terhadap hasil akhir project.","Jawaban lisan"]] },
+    { k:"T", n:"Kualitas Jawaban Tanya Jawab", w:35,
+      lv:["Tidak dapat menjawab pertanyaan atau jawaban tidak relevan.","Jawaban sering menyimpang dari pertanyaan atau tidak didukung alasan.","Jawaban relevan dan beralasan, tetapi kesulitan pada pertanyaan lanjutan.","Jawaban relevan, beralasan, dan konsisten pada pertanyaan lanjutan dengan 1 kekurangan tersisa.","Jawaban relevan, beralasan, konsisten, jujur atas keterbatasan, dan mampu mempertahankan atau merevisi argumen secara logis."],
+      ind:[["Jawaban langsung menjawab inti pertanyaan, tidak menyimpang.","Jawaban lisan"],["Jawaban didukung alasan atau bukti, bukan klaim tanpa dasar.","Jawaban lisan"],["Mampu menjawab pertanyaan lanjutan (follow-up) tanpa kontradiksi dengan jawaban sebelumnya.","Jawaban lisan"],["Jujur mengakui keterbatasan atau kesalahan saat ditemukan, tanpa mengarang jawaban.","Jawaban lisan"],["Mampu mempertahankan atau merevisi argumen secara logis saat diberi sanggahan atau skenario lain.","Jawaban lisan"]] },
+    { k:"C", n:"Komunikasi & Penyampaian", w:15,
+      lv:["Presentasi tidak tersampaikan atau tidak dapat diikuti audiens.","Presentasi berjalan tetapi tidak runtut atau sepenuhnya membaca teks.","Presentasi runtut dan dapat diikuti, tetapi ada 2 aspek penyampaian yang perlu diperbaiki.","Presentasi runtut, jelas, dan tepat waktu dengan 1 kekurangan tersisa.","Presentasi runtut, jelas, didukung media yang tepat, tepat waktu, dan responsif terhadap pertanyaan."],
+      ind:[["Struktur presentasi runtut: latar belakang, tujuan, metode, hasil, kesimpulan.","Presentasi"],["Bahasa jelas dan istilah teknis dijelaskan, tidak membaca slide/teks secara verbatim.","Presentasi"],["Media presentasi (slide/visual) mendukung penjelasan, bukan menggantikannya.","Presentasi"],["Waktu presentasi sesuai alokasi yang ditentukan.","Presentasi"],["Sikap tenang dan responsif terhadap pertanyaan atau interupsi.","Presentasi dan tanya jawab"]] }
+  ] };
+
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const remoteOK = () => !GAS_URL.includes("GANTI_DENGAN");
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  let store = { p:{}, s:{} };
+  try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+  const blank = def => { const r = { c:{}, z:{}, n:{} }; def.metrics.forEach(m => { r.c[m.k] = [0,0,0,0,0]; r.z[m.k] = 0; r.n[m.k] = ""; }); return r; };
+  const recP = g => store.p[g] || (store.p[g] = blank(PROJECT));
+  const recS = (g, nama) => store.s[g + "|" + nama] || (store.s[g + "|" + nama] = blank(PRES));
+  const touched = (def, r) => def.metrics.some(m => r.z[m.k] || r.c[m.k].some(Boolean) || r.n[m.k]);
+  const score = (m, r) => r.z[m.k] ? 1 : Math.max(1, r.c[m.k].filter(Boolean).length);
+  const unmet = (m, r) => r.z[m.k] ? ["kondisi skor 1"] : r.c[m.k].map((v, i) => v ? null : m.k + (i + 1)).filter(Boolean);
+  const finalOf = (def, r) => def.metrics.reduce((a, m) => a + m.w * score(m, r), 0) / 100;
+  const kelas = v => v < 1.5 ? "Buruk" : v < 2.5 ? "Agak Buruk" : v < 3.5 ? "Sedang" : v < 4.5 ? "Baik" : "Sangat Baik";
+  const fmt = v => v == null || v === "" ? "–" : Number(v).toFixed(2).replace(".", ",");
+  const to100 = v => Math.round(45 + 10 * v);
+  const metrikOf = (def, r) => Object.fromEntries(def.metrics.map(m => [m.k, { checks:r.c[m.k], zero:r.z[m.k], catatan:r.n[m.k] || "" }]));
+
+  let people = [], members = [], g = null, mi = 0, tab = "project", rekapRows = [];
+  const rater = () => $("rater").value.trim().replace(/\s+/g, " ");
+  const setSt = (id, t, err) => { $(id).textContent = t; $(id).classList.toggle("err", !!err); };
+
+  const CHECK = '<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+
+  function buildRubric(el, def) {
+    el.innerHTML = def.metrics.map(m => `
+      <section class="card" data-k="${m.k}">
+        <div class="mh"><div><h2>${m.n}</h2><p class="w">Bobot ${m.w}% · <span class="cnt"></span></p></div>
+          <div class="sc"><b class="s">1</b><span class="cl"></span></div></div>
+        <p class="desc"></p>
+        <div class="inds">${m.ind.map((x, i) => `
+          <label class="ind"><input type="checkbox" data-i="${i}">${CHECK}
+            <span class="t"><b>${m.k}${i + 1}</b>${x[0]}<small>Bukti: ${x[1]}</small></span></label>`).join("")}</div>
+        <label class="zero"><input type="checkbox" data-z>${CHECK}<span>Kondisi skor 1 terjadi: <em>${m.lv[0]}</em></span></label>
+        <p class="miss"></p>
+        <label class="note"><span>Catatan penilai · ${m.n}</span><textarea data-n rows="2" maxlength="1000" placeholder="Alasan skor, temuan, atau saran"></textarea></label>
+      </section>`).join("");
+  }
+
+  function setText(el, v) {
+    if (el.textContent === v) return;
+    el.textContent = v;
+    if (!reduce && el.animate) el.animate([{opacity:.3, transform:"translateY(4px)"}, {opacity:1, transform:"none"}], {duration:180, easing:"cubic-bezier(.23,1,.32,1)"});
+  }
+
+  function paintRubric(el, def, r, initial) {
+    def.metrics.forEach(m => {
+      const c = el.querySelector(`.card[data-k="${m.k}"]`);
+      if (initial) {
+        c.querySelectorAll("[data-i]").forEach((x, i) => x.checked = !!r.c[m.k][i]);
+        c.querySelector("[data-z]").checked = !!r.z[m.k];
+        c.querySelector("[data-n]").value = r.n[m.k] || "";
+      }
+      const s = score(m, r), u = unmet(m, r);
+      c.querySelector(".inds").classList.toggle("off", !!r.z[m.k]);
+      c.querySelector(".cnt").textContent = `${r.c[m.k].filter(Boolean).length}/5 indikator`;
+      setText(c.querySelector(".s"), String(s));
+      c.querySelector(".cl").textContent = NAMA[s - 1];
+      c.querySelector(".desc").textContent = m.lv[s - 1];
+      c.querySelector(".miss").textContent = u.length ? "Tidak terpenuhi: " + u.join(", ") : "Semua indikator terpenuhi";
+    });
+  }
+
+  function bindRubric(el, getRec) {
+    el.addEventListener("change", e => {
+      const card = e.target.closest(".card"), r = getRec();
+      if (!card || !r) return;
+      const k = card.dataset.k;
+      if (e.target.hasAttribute("data-z")) r.z[k] = e.target.checked ? 1 : 0;
+      else if (e.target.dataset.i !== undefined) r.c[k][e.target.dataset.i] = e.target.checked ? 1 : 0;
+      else return;
+      save(); refresh(false);
+    });
+    el.addEventListener("input", e => {
+      const card = e.target.closest(".card"), r = getRec();
+      if (!card || !r || !e.target.hasAttribute("data-n")) return;
+      r.n[card.dataset.k] = e.target.value; save(); refresh(false);
+    });
+  }
+
+  function setBar(label, r, def, sub) {
+    $("bl").textContent = label;
+    if (r && touched(def, r)) { const v = finalOf(def, r); setText($("bv"), fmt(v)); $("bk").textContent = kelas(v); }
+    else { $("bv").textContent = "–"; $("bk").textContent = "Belum dinilai"; }
+    $("bs").textContent = sub || "";
+  }
+
+  function renderChips() {
+    $("chips").innerHTML = members.map((p, i) => {
+      const r = recS(g, p.nama), t = touched(PRES, r);
+      return `<button class="chip${i === mi ? " on" : ""}" data-i="${i}"><span>${esc(p.nama)}</span><b class="${t ? "t" : ""}">${t ? fmt(finalOf(PRES, r)) : "–"}</b></button>`;
+    }).join("");
+  }
+
+  function refresh(initial) {
+    if (g == null) return;
+    if (tab === "project") {
+      const r = recP(g);
+      paintRubric($("pm"), PROJECT, r, initial);
+      setBar(`Kelompok ${g} · Nilai Project`, r, PROJECT, touched(PROJECT, r) ? `Skala 0–100: ${to100(finalOf(PROJECT, r))}` : "");
+    } else if (tab === "pres") {
+      renderChips();
+      const p = members[mi];
+      if (!p) return;
+      const r = recS(g, p.nama), pr = recP(g);
+      $("mem").textContent = `Menilai: ${p.nama} · Asal ${p.kelompokAsal} / No. ${p.no}`;
+      paintRubric($("sm"), PRES, r, initial);
+      let sub = "Nilai project belum diisi";
+      if (touched(PROJECT, pr) && touched(PRES, r)) {
+        const f = Math.round((W_PROJECT * finalOf(PROJECT, pr) + W_PRES * finalOf(PRES, r)) * 100) / 100;
+        sub = `Responsi 70/30: ${fmt(f)} · ${kelas(f)}`;
+      } else if (touched(PROJECT, pr)) sub = `Project: ${fmt(finalOf(PROJECT, pr))}`;
+      setBar(`${p.nama} · Nilai Presentasi`, r, PRES, sub);
+    }
+  }
+
+  function setGroup(n) {
+    const list = [...new Set(people.map(p => Number(p.kelompokBaru)))].sort((a, b) => a - b);
+    g = Math.min(list[list.length - 1], Math.max(list[0], n));
+    members = people.filter(p => Number(p.kelompokBaru) === g).sort((a, b) => Number(a.no) - Number(b.no) || String(a.nama).localeCompare(String(b.nama), "id"));
+    mi = 0;
+    $("grp").value = g;
+    $("prev").disabled = g <= list[0]; $("next").disabled = g >= list[list.length - 1];
+    const ks = [...new Set(members.map(p => p.kelas))].map(kelasLabel).join(" / ");
+    $("info").textContent = `${ks} · ${members.length} anggota`;
+    setSt("stP", ""); setSt("stS", "");
+    refresh(true); loadRemote();
+  }
+
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t));
+    $("v-project").classList.toggle("hidden", t !== "project");
+    $("v-pres").classList.toggle("hidden", t !== "pres");
+    $("v-rekap").classList.toggle("hidden", t !== "rekap");
+    $("ctx").classList.toggle("hidden", t === "rekap");
+    $("bar").classList.toggle("hidden", t === "rekap");
+    const v = $("v-" + t);
+    if (!reduce && v.animate) v.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], {duration:220, easing:"cubic-bezier(.23,1,.32,1)"});
+    if (t === "rekap") loadRekap(); else refresh(true);
+  }
+
+  async function post(body) {
+    const res = await (await fetch(GAS_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(body) })).json();
+    if (!res.success) throw new Error(res.message || "Gagal menyimpan.");
+    return res;
+  }
+
+  async function withBusy(btn, busy, fn) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = busy;
+    try { await fn(); } finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  function guard(st) {
+    if (!remoteOK()) { setSt(st, "URL Web App belum diatur. Isi GAS_URL di bagian atas script.", true); return false; }
+    if (!rater()) { $("rater").focus(); setSt(st, "Isi nama penilai terlebih dahulu.", true); return false; }
+    return true;
+  }
+  const time = () => new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }).replace(":", ".");
+
+  async function saveProject() {
+    if (!guard("stP")) return;
+    await withBusy($("saveP"), "Menyimpan…", async () => {
+      try {
+        const r = recP(g);
+        const res = await post({ type:"project", kelompok:g, penilai:rater(), metrik:metrikOf(PROJECT, r) });
+        setSt("stP", `${res.message} Kelompok ${g} · ${fmt(res.nilaiAkhir)} (${res.kelas}) · ${time()}`);
+      } catch (e) { setSt("stP", "Belum tersimpan: " + e.message, true); }
+    });
+  }
+
+  async function savePres() {
+    if (!guard("stS")) return;
+    const done = members.filter(p => touched(PRES, recS(g, p.nama)));
+    if (!done.length) return setSt("stS", "Belum ada anggota yang dinilai.", true);
+    await withBusy($("saveS"), "Menyimpan…", async () => {
+      try {
+        const res = await post({ type:"presentasi", kelompok:g, penilai:rater(), anggota:done.map(p => ({ nama:p.nama, metrik:metrikOf(PRES, recS(g, p.nama)) })) });
+        const left = members.length - done.length;
+        setSt("stS", `${res.message}${left ? ` ${left} anggota belum dinilai.` : ""} · ${time()}`);
+      } catch (e) { setSt("stS", "Belum tersimpan: " + e.message, true); }
+    });
+  }
+
+  // Muat nilai tersimpan dari Spreadsheet; hanya mengisi draft lokal yang masih kosong.
+  async function loadRemote() {
+    if (!remoteOK() || !rater() || g == null) return;
+    const target = g;
+    try {
+      const res = await (await fetch(`${GAS_URL}?action=load&kelompok=${target}&penilai=${encodeURIComponent(rater())}`)).json();
+      if (!res.success || target !== g) return;
+      const apply = (r, d, def) => def.metrics.forEach(m => { const x = d[m.k]; r.c[m.k] = x.checks.map(Number); r.z[m.k] = x.zero ? 1 : 0; r.n[m.k] = x.catatan || ""; });
+      let any = false;
+      if (res.project.found && !touched(PROJECT, recP(g))) { apply(recP(g), res.project.data, PROJECT); any = true; }
+      members.forEach(p => { const d = res.presentasi[p.nama]; if (d && !touched(PRES, recS(g, p.nama))) { apply(recS(g, p.nama), d, PRES); any = true; } });
+      if (any) { save(); refresh(true); setSt(tab === "pres" ? "stS" : "stP", "Dimuat dari Spreadsheet."); }
+    } catch (e) {}
+  }
+
+  async function loadRekap() {
+    if (!remoteOK()) { $("rk").innerHTML = '<div class="empty err">URL Web App belum diatur.</div>'; return; }
+    $("rk").innerHTML = '<div class="empty"><span class="spinner"></span></div>';
+    try {
+      const res = await (await fetch(`${GAS_URL}?action=rekap`)).json();
+      if (!res.success) throw new Error(res.message);
+      rekapRows = res.data; renderRekap();
+    } catch (e) { $("rk").innerHTML = `<div class="empty err">Gagal memuat rekap: ${esc(e.message)}</div>`; }
+  }
+
+  const rekapFiltered = () => {
+    const q = $("q").value.trim().toLowerCase();
+    return rekapRows.filter(r => !q || r.nama.toLowerCase().includes(q) || String(r.kelompokBaru) === q);
+  };
+
+  function renderRekap() {
+    const rows = rekapFiltered(), full = rekapRows.filter(r => r.responsi != null).length;
+    $("rsum").textContent = `${full} dari ${rekapRows.length} mahasiswa sudah memiliki nilai responsi lengkap.`;
+    $("rk").innerHTML = rows.length
+      ? `<table><thead><tr><th>Nama</th><th>Kel.</th><th>Project</th><th>Presentasi</th><th>Responsi</th><th>Kelas</th></tr></thead><tbody>${rows.map(r =>
+          `<tr data-g="${r.kelompokBaru}" data-n="${esc(r.nama)}"><td>${esc(r.nama)}</td><td>${r.kelompokBaru}</td><td>${fmt(r.project)}</td><td>${fmt(r.presentasi)}</td><td class="strong">${fmt(r.responsi)}</td><td>${esc(r.kelasNilai) || "–"}</td></tr>`).join("")}</tbody></table>`
+      : '<div class="empty">Tidak ada data.</div>';
+  }
+
+  const rekapMatrix = () => [["Nama","Kelas","Kelompok Baru","Nilai Project","Nilai Presentasi","Nilai Responsi","Kelas Nilai","Nilai 0-100"],
+    ...rekapFiltered().map(r => [r.nama, kelasLabel(r.kelas), r.kelompokBaru, fmt(r.project), fmt(r.presentasi), fmt(r.responsi), r.kelasNilai, r.nilai100 ?? ""])];
+
+  async function init() {
+    if (!remoteOK()) { $("loading").classList.add("hidden"); $("error").textContent = "URL Web App belum diatur. Isi GAS_URL di bagian atas script."; $("error").classList.remove("hidden"); return; }
+    try {
+      const res = await (await fetch(`${GAS_URL}?action=getData`)).json();
+      if (!res.success) throw new Error(res.message);
+      people = res.data;
+      if (!people.length) throw new Error("DataPraktikan belum memiliki data.");
+    } catch (e) {
+      $("loading").classList.add("hidden");
+      $("error").textContent = "Gagal memuat data praktikan: " + e.message; $("error").classList.remove("hidden"); return;
+    }
+    const list = [...new Set(people.map(p => Number(p.kelompokBaru)))].sort((a, b) => a - b);
+    $("grp").innerHTML = list.map(n => `<option value="${n}">Kelompok ${n}</option>`).join("");
+    buildRubric($("pm"), PROJECT); buildRubric($("sm"), PRES);
+    bindRubric($("pm"), () => recP(g));
+    bindRubric($("sm"), () => members[mi] && recS(g, members[mi].nama));
+    try { $("rater").value = localStorage.getItem("geoai-rater") || ""; } catch (e) {}
+    $("rater").addEventListener("change", () => { try { localStorage.setItem("geoai-rater", rater()); } catch (e) {} loadRemote(); });
+    $("grp").addEventListener("change", e => setGroup(Number(e.target.value)));
+    $("prev").addEventListener("click", () => setGroup(g - 1));
+    $("next").addEventListener("click", () => setGroup(g + 1));
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.t)));
+    $("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { mi = Number(c.dataset.i); refresh(true); if (!reduce) $("sm").animate([{opacity:.4}, {opacity:1}], {duration:150, easing:"ease-out"}); } });
+    $("saveP").addEventListener("click", saveProject);
+    $("saveS").addEventListener("click", savePres);
+    $("resetP").addEventListener("click", () => { if (confirm(`Kosongkan nilai project Kelompok ${g}?`)) { delete store.p[g]; save(); refresh(true); } });
+    $("resetS").addEventListener("click", () => { const p = members[mi]; if (p && confirm(`Kosongkan nilai presentasi ${p.nama}?`)) { delete store.s[g + "|" + p.nama]; save(); refresh(true); } });
+    $("reload").addEventListener("click", loadRekap);
+    $("q").addEventListener("input", renderRekap);
+    $("rk").addEventListener("click", e => {
+      const tr = e.target.closest("tr[data-g]"); if (!tr) return;
+      setGroup(Number(tr.dataset.g)); const i = members.findIndex(p => p.nama === tr.dataset.n); mi = i < 0 ? 0 : i;
+      setTab("pres"); scrollTo({ top:0 });
+    });
+    $("copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(rekapMatrix().map(r => r.join("\t")).join("\n")); $("copy").textContent = "Tersalin"; } catch (e) { $("copy").textContent = "Gagal menyalin"; }
+      setTimeout(() => $("copy").textContent = "Salin (untuk Sheets)", 1600);
+    });
+    $("csv").addEventListener("click", () => {
+      const csv = "\ufeff" + rekapMatrix().map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+      a.download = "rekap_responsi_geoai.csv"; a.click(); URL.revokeObjectURL(a.href);
+    });
+    $("loading").classList.add("hidden");
+    $("app").classList.remove("hidden"); $("app").classList.add("reveal");
+    $("bar").classList.remove("hidden");
+    setGroup(list[0]);
+  }
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
